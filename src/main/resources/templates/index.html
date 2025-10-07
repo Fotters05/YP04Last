@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная - Автомобильный магазин</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100%;
+        }
+        body { 
+            background-color: #ffffff; 
+            color: #000000;
+            display: flex;
+            flex-direction: column;
+        }
+        main {
+            flex: 1;
+        }
+        .navbar-dark { 
+            background-color: #000000 !important; 
+        }
+        .card { 
+            border: 1px solid #000000; 
+            box-shadow: none; 
+        }
+        .btn-primary { 
+            background-color: #000000; 
+            border-color: #000000; 
+            color: #ffffff;
+        }
+        .btn-primary:hover { 
+            background-color: #333333; 
+            border-color: #333333; 
+            color: #ffffff;
+        }
+        .btn-outline-primary { 
+            color: #000000; 
+            border-color: #000000; 
+        }
+        .btn-outline-primary:hover { 
+            background-color: #000000; 
+            border-color: #000000; 
+            color: #ffffff;
+        }
+        .text-primary { 
+            color: #000000 !important; 
+        }
+        .bg-primary { 
+            background-color: #000000 !important; 
+        }
+        .modal-header {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .modal-body {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        .modal-footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #000000;
+        }
+        .text-content {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 2rem;
+            border-radius: 0.5rem;
+        }
+        .text-content h2, .text-content h3, .text-content h4, .text-content h5 {
+            color: #ffffff;
+        }
+        .text-content p {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                AutoShop
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item" th:if="${userRole == 'MANAGER'}">
+                        <a class="nav-link active" href="/">Главная</a>
+                    </li>
+                    <li class="nav-item" th:if="${userRole == 'MANAGER'}">
+                        <a class="nav-link" href="/orders">Заказы</a>
+                    </li>
+                    
+                    <li class="nav-item" th:if="${userRole == 'CUSTOMER'}">
+                        <a class="nav-link active" href="/">Главная</a>
+                    </li>
+                    <li class="nav-item" th:if="${userRole == 'CUSTOMER'}">
+                        <a class="nav-link" href="/cars">Автомобили</a>
+                    </li>
+                    <li class="nav-item" th:if="${userRole == 'CUSTOMER'}">
+                        <a class="nav-link" href="/orders">Мои заказы</a>
+                    </li>
+                    
+                    <li class="nav-item" th:if="${userRole == 'ADMIN'}">
+                        <a class="nav-link active" href="/">Главная</a>
+                    </li>
+                    <li class="nav-item" th:if="${userRole == 'ADMIN'}">
+                        <a class="nav-link" href="/cars">Автомобили</a>
+                    </li>
+                    <li class="nav-item" th:if="${userRole == 'ADMIN'}">
+                        <a class="nav-link" href="/users">Пользователи</a>
+                    </li>
+                    
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item" th:if="${user != null and userRole == 'CUSTOMER'}">
+                        <a class="nav-link" href="/cart">Корзина</a>
+                    </li>
+                    <li class="nav-item" th:if="${user != null and userRole == 'CUSTOMER'}">
+                        <a class="nav-link" href="/favorites">Избранное</a>
+                    </li>
+                    <li class="nav-item" th:if="${user == null}">
+                        <a class="nav-link" href="/login">Войти</a>
+                    </li>
+                    <li class="nav-item" th:if="${user == null}">
+                        <a class="nav-link" href="/register">Регистрация</a>
+                    </li>
+                    <li class="nav-item dropdown" th:if="${user != null}">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <span th:text="${user.firstName} + ' ' + ${user.lastName}">Пользователь</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/logout">Выйти</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-5">
+            <div class="container">
+                <h1 class="display-4">Добро пожаловать в AutoShop!</h1>
+                <p class="lead">Лучший выбор автомобилей по доступным ценам</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center mb-5">
+                    <h2 class="display-4 mb-4">Ваш надежный партнер в мире автомобилей</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="text-content">
+                    <h3 class="mb-4 text-center">О нашем автосалоне</h3>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h5>Широкий выбор</h5>
+                            <p>У нас представлены автомобили различных марок и моделей - от экономичных городских машин до премиальных внедорожников. Каждый найдет автомобиль по своему вкусу и бюджету.</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <h5>Гарантия качества</h5>
+                            <p>Все автомобили проходят тщательную проверку и сертификацию. Мы предоставляем гарантию на каждый проданный автомобиль и полную техническую поддержку.</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <h5>Профессиональный сервис</h5>
+                            <p>Наша команда опытных специалистов поможет вам выбрать идеальный автомобиль, оформить все необходимые документы и получить консультацию по любым вопросам.</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <h5>Удобные условия</h5>
+                            <p>Мы предлагаем гибкие условия покупки, включая рассрочку, кредитование и обмен старого автомобиля. Наша цель - сделать покупку автомобиля максимально комфортной.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <a href="/cars" class="btn btn-primary btn-lg">
+                            Посмотреть каталог
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-4 text-center">
+                <h4>Гарантия качества</h4>
+                <p>Все автомобили проходят тщательную проверку</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <h4>Сервисное обслуживание</h4>
+                <p>Полный спектр услуг по обслуживанию автомобилей</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <h4>Удобная оплата</h4>
+                <p>Различные способы оплаты и рассрочка</p>
+            </div>
+        </div>
+    </main>
+    <div th:each="car : ${cars}" th:if="${cars != null and !cars.empty}">
+        <div class="modal fade" th:id="'carModal' + ${car.id}" tabindex="-1" th:aria-labelledby="'carModalLabel' + ${car.id}" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:id="'carModalLabel' + ${car.id}" th:text="${car.model.brand.name + ' ' + car.model.name}">Автомобиль</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <img th:src="${car.imageUrl != null and car.imageUrl != ''} ? ${car.imageUrl} : @{/images/cars/car-{id}.jpg(id=${(car.id % 5) == 0 ? 5 : (car.id % 5)})}"
+                                     th:onerror="@{/images/cars/default.jpg}"
+                                     class="img-fluid rounded"
+                                     alt="Фото автомобиля">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h4 th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 0, 'POINT')} + ' ₽'">1,500,000 ₽</h4>
+                                
+                                <div class="row g-3 mt-3">
+                                    <div class="col-6">
+                                        <strong>Год:</strong><br>
+                                        <span th:text="${car.year}">2020</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>Пробег:</strong><br>
+                                        <span th:text="${car.mileage} + ' км'">50000 км</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>Цвет:</strong><br>
+                                        <span th:text="${car.color}">Белый</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>Тип кузова:</strong><br>
+                                        <span th:text="${car.model.bodyType}">Седан</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>Двигатель:</strong><br>
+                                        <span th:text="${car.engineType} + ' ' + ${car.engineVolume} + 'л'">Бензин 2.0л</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>Мощность:</strong><br>
+                                        <span th:text="${car.horsepower} + ' л.с.'">150 л.с.</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>КПП:</strong><br>
+                                        <span th:text="${car.transmission}">Автомат</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>Привод:</strong><br>
+                                        <span th:text="${car.driveType}">Передний</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-3" th:if="${car.description != null and !car.description.empty}">
+                                    <strong>Описание:</strong><br>
+                                    <p th:text="${car.description}">Описание автомобиля</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div th:if="${user != null and userRole == 'CUSTOMER'}" class="btn-group" role="group">
+                            <a th:href="@{/cart/add/{carId}(carId=${car.id})}" class="btn btn-success">
+                                <i class="fas fa-shopping-cart"></i> В корзину
+                            </a>
+                            <a th:href="@{/favorites/add/{carId}(carId=${car.id})}" class="btn btn-outline-danger">
+                                <i class="fas fa-heart"></i> В избранное
+                            </a>
+                        </div>
+                        
+                        <div th:if="${userRole == 'MANAGER' or userRole == 'ADMIN'}" class="btn-group" role="group">
+                            <a th:href="@{/cars/{id}/edit(id=${car.id})}" class="btn btn-outline-primary">
+                                Редактировать
+                            </a>
+                            <a th:if="${userRole == 'ADMIN'}" th:href="@{/cars/{id}/delete(id=${car.id})}" 
+                               class="btn btn-outline-danger"
+                               onclick="return confirm('Вы уверены, что хотите удалить этот автомобиль?')">
+                                Удалить
+                            </a>
+                        </div>
+                        
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-black text-light mt-5 py-4">
+        <div class="container text-center">
+            <p>&copy; 2025 Автомобильный магазин. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

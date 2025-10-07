@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${car.id != null} ? 'Редактирование автомобиля' : 'Добавление автомобиля'">Автомобиль - Автомобильный магазин</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                AutoShop
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cars">Автомобили</a>
+                    </li>
+                    
+                    <!-- Меню для клиентов -->
+                    <li class="nav-item" th:if="${userRole == 'CUSTOMER'}">
+                        <a class="nav-link" href="/orders">Мои заказы</a>
+                    </li>
+                    
+                    <!-- Ссылка на пользователей для админов -->
+                    <li class="nav-item" th:if="${userRole == 'ADMIN'}">
+                        <a class="nav-link" href="/users">Пользователи</a>
+                    </li>
+                    
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item" th:if="${user == null}">
+                        <a class="nav-link" href="/login">
+                            Войти
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${user == null}">
+                        <a class="nav-link" href="/register">
+                            Регистрация
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown" th:if="${user != null}">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <span th:text="${user.firstName} + ' ' + ${user.lastName}">Пользователь</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/logout">
+                                Выйти
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="/cars">Автомобили</a></li>
+                        <li class="breadcrumb-item active" th:text="${car.id != null} ? 'Редактирование' : 'Добавление'">Форма</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- Отображение ошибок -->
+                <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                    <div th:if="${param.error[0] == 'true'}">
+                        Произошла ошибка при создании автомобиля. Проверьте все поля и попробуйте снова.
+                    </div>
+                    <div th:if="${param.error[0] == 'model_not_found'}">
+                        Ошибка: Модель не найдена. Пожалуйста, выберите существующую модель.
+                    </div>
+                    <div th:if="${param.error[0] == 'category_not_found'}">
+                        Ошибка: Категория не найдена. Пожалуйста, выберите существующую категорию.
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 th:text="${car.id != null} ? 'Редактирование автомобиля' : 'Добавление автомобиля'">
+                            Автомобиль
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="${car.id != null} ? @{/cars/{id}(id=${car.id})} : @{/cars}" 
+                              th:object="${car}" method="post">
+                            
+                            <!-- Кнопки для создания новых сущностей -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5>Быстрое создание новых сущностей</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="d-grid">
+                                                <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#addBrandModal">
+                                                    Добавить бренд
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="d-grid">
+                                                <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#addModelModal">
+                                                    Добавить модель
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="d-grid">
+                                                <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                                                    Добавить категорию
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="model" class="form-label">Модель *</label>
+                                        <select class="form-control" id="model" name="modelId" required>
+                                            <option value="">Выберите модель</option>
+                                            <option th:each="model : ${models}" 
+                                                    th:value="${model.id}" 
+                                                    th:selected="${car != null and car.model != null and car.model.id == model.id}"
+                                                    th:text="${model.name}">Модель</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="category" class="form-label">Категория *</label>
+                                        <select class="form-control" id="category" name="categoryId" required>
+                                            <option value="">Выберите категорию</option>
+                                            <option th:each="category : ${categories}" 
+                                                    th:value="${category.id}" 
+                                                    th:selected="${car != null and car.category != null and car.category.id == category.id}"
+                                                    th:text="${category.name}">Категория</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="price" class="form-label">Цена *</label>
+                                        <input type="number" class="form-control" id="price" th:field="*{price}" 
+                                               step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="year" class="form-label">Год выпуска *</label>
+                                        <input type="number" class="form-control" id="year" th:field="*{year}" 
+                                               min="1900" max="2030" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="mileage" class="form-label">Пробег (км) *</label>
+                                        <input type="number" class="form-control" id="mileage" th:field="*{mileage}" 
+                                               min="0" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="color" class="form-label">Цвет *</label>
+                                        <input type="text" class="form-control" id="color" th:field="*{color}" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="engineType" class="form-label">Тип двигателя *</label>
+                                        <select class="form-control" id="engineType" th:field="*{engineType}" required>
+                                            <option value="">Выберите тип</option>
+                                            <option value="Бензин">Бензин</option>
+                                            <option value="Дизель">Дизель</option>
+                                            <option value="Гибрид">Гибрид</option>
+                                            <option value="Электро">Электро</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="engineVolume" class="form-label">Объем двигателя (л) *</label>
+                                        <input type="number" class="form-control" id="engineVolume" th:field="*{engineVolume}" 
+                                               step="0.1" min="0.1" max="10.0" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="horsepower" class="form-label">Мощность (л.с.) *</label>
+                                        <input type="number" class="form-control" id="horsepower" th:field="*{horsepower}" 
+                                               min="1" max="2000" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="transmission" class="form-label">Коробка передач *</label>
+                                        <select class="form-control" id="transmission" th:field="*{transmission}" required>
+                                            <option value="">Выберите КПП</option>
+                                            <option value="Механическая">Механическая</option>
+                                            <option value="Автоматическая">Автоматическая</option>
+                                            <option value="Вариатор">Вариатор</option>
+                                            <option value="Робот">Робот</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="driveType" class="form-label">Привод *</label>
+                                        <select class="form-control" id="driveType" th:field="*{driveType}" required>
+                                            <option value="">Выберите привод</option>
+                                            <option value="Передний">Передний</option>
+                                            <option value="Задний">Задний</option>
+                                            <option value="Полный">Полный</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Описание</label>
+                                <textarea class="form-control" id="description" th:field="*{description}" rows="4"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="imageUrl" class="form-label">Ссылка на фото</label>
+                                <input type="url" class="form-control" id="imageUrl" th:field="*{imageUrl}" 
+                                       placeholder="https://example.com/photo.jpg">
+                                <div class="form-text">Введите URL изображения автомобиля (необязательно)</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="/cars" class="btn btn-dark">
+                                    Назад
+                                </a>
+                                <button type="submit" class="btn btn-dark">
+                                    <span th:text="${car.id != null} ? 'Сохранить' : 'Добавить'">Сохранить</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-black text-light mt-5 py-4">
+        <div class="container text-center">
+            <p>&copy; 2025 Автомобильный магазин. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <!-- Модальное окно для добавления бренда -->
+    <div class="modal fade" id="addBrandModal" tabindex="-1" aria-labelledby="addBrandModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addBrandModalLabel">Добавить новый бренд</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addBrandForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="brandName" class="form-label">Название бренда *</label>
+                            <input type="text" class="form-control" id="brandName" name="name" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-dark">Добавить бренд</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления модели -->
+    <div class="modal fade" id="addModelModal" tabindex="-1" aria-labelledby="addModelModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addModelModalLabel">Добавить новую модель</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addModelForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="modelBrand" class="form-label">Бренд *</label>
+                            <select class="form-control" id="modelBrand" name="brandId" required>
+                                <option value="">Выберите бренд</option>
+                                <option th:each="brand : ${brands}" th:value="${brand.id}" th:text="${brand.name}">Бренд</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="modelName" class="form-label">Название модели *</label>
+                            <input type="text" class="form-control" id="modelName" name="name" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-dark">Добавить модель</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления категории -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addCategoryModalLabel">Добавить новую категорию</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addCategoryForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="categoryName" class="form-label">Название категории *</label>
+                            <input type="text" class="form-control" id="categoryName" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="categoryDescription" class="form-label">Описание</label>
+                            <textarea class="form-control" id="categoryDescription" name="description" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-dark">Добавить категорию</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Обработчики для модальных окон
+        document.getElementById('addBrandForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            fetch('/api/brands', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Добавляем новый бренд в селект моделей
+                    addNewOption('modelBrand', data.brand.name, data.brand.id);
+                    // Закрываем модальное окно
+                    bootstrap.Modal.getInstance(document.getElementById('addBrandModal')).hide();
+                    // Очищаем форму
+                    this.reset();
+                    alert('Бренд успешно добавлен!');
+                } else {
+                    alert('Ошибка при добавлении бренда: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при добавлении бренда');
+            });
+        });
+
+        document.getElementById('addModelForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            fetch('/api/models', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Добавляем новую модель в селект
+                    addNewOption('model', data.model.brandName + ' ' + data.model.name, data.model.id);
+                    // Закрываем модальное окно
+                    bootstrap.Modal.getInstance(document.getElementById('addModelModal')).hide();
+                    // Очищаем форму
+                    this.reset();
+                    alert('Модель успешно добавлена!');
+                } else {
+                    alert('Ошибка при добавлении модели: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                console.error('Error details:', error.message);
+                alert('Ошибка при добавлении модели: ' + error.message);
+            });
+        });
+
+        document.getElementById('addCategoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            fetch('/api/categories', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Добавляем новую категорию в селект
+                    addNewOption('category', data.category.name, data.category.id);
+                    // Закрываем модальное окно
+                    bootstrap.Modal.getInstance(document.getElementById('addCategoryModal')).hide();
+                    // Очищаем форму
+                    this.reset();
+                    alert('Категория успешно добавлена!');
+                } else {
+                    alert('Ошибка при добавлении категории: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при добавлении категории');
+            });
+        });
+
+        // Функция для добавления новых опций в селекты
+        function addNewOption(selectId, text, value) {
+            const select = document.getElementById(selectId);
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            option.selected = true;
+            select.appendChild(option);
+        }
+    </script>
+</body>
+</html>
